@@ -1,6 +1,23 @@
-.PHONY: up down restart logs psql clean
+.PHONY: build docker-up docker-down up down restart logs psql migrate-up migrate-down
 
-# Docker
+build:
+	go build -o bin/cli-health-checker cmd/main.go
+
+docker-up:
+	docker run -d \
+  --name health_checker_db \
+  -e POSTGRES_USER=health_checker_user \
+  -e POSTGRES_PASSWORD=password \
+  -e POSTGRES_DB=health_checker \
+  -p 5432:5432 \
+  -v health_checker_db_data:/var/lib/postgresql/data \
+  postgres:16
+
+docker-down:
+	docker stop health_checker_db || true
+	docker rm health_checker_db || true
+	docker volume rm health_checker_db_data || true
+
 up:
 	docker compose up -d
 
@@ -19,16 +36,16 @@ psql:
 
 migrate-up:
 	docker run --rm \
-		--network cli-health-checker_default \
+		--network host \
 		-v $(PWD)/migrations:/migrations \
 		migrate/migrate \
 		-path=/migrations \
-		-database "postgres://health_checker_user:password@health_checker_db:5432/health_checker?sslmode=disable" up
+		-database "postgres://health_checker_user:password@localhost:5432/health_checker?sslmode=disable" up
 
 migrate-down:
 	docker run --rm \
-		--network cli-health-checker_default \
+		--network host \
 		-v $(PWD)/migrations:/migrations \
 		migrate/migrate \
 		-path=/migrations \
-		-database "postgres://health_checker_user:password@health_checker_db:5432/health_checker?sslmode=disable" down
+		-database "postgres://health_checker_user:password@localhost:5432/health_checker?sslmode=disable" down
