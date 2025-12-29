@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: health_checker_db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: health_checker
+      POSTGRES_USER: health_checker_user
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
