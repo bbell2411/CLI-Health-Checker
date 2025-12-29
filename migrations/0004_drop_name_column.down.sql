@@ -1,0 +1,2 @@
+ALTER TABLE health_checks
+ADD COLUMN name TEXT NOT NULL;

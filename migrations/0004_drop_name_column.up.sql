@@ -1,0 +1,2 @@
+ALTER TABLE health_checks
+DROP COLUMN IF EXISTS name;
